@@ -5,6 +5,11 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.2.4] - 2026-12-30
+
+### Fixed
+- **AppImage Host Library Isolation (`winby-core::env::host_command`):** Stripped AppImage-injected `/.mount_` / `APPDIR` entries from `LD_LIBRARY_PATH` (and cleared `LD_PRELOAD` / GTK module vars when inside an AppImage) before spawning host binaries (`podman`, `xfreerdp3`, `xfreerdp`, `which`, `getenforce`). Fixes `podman: symbol lookup error: undefined symbol: seccomp_export_bpf_mem` caused by the AppImage bundling an older `libseccomp.so.2`.
+
 ## [0.2.3] - 2026-12-30
 
 ### Changed

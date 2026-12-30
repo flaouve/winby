@@ -1,14 +1,13 @@
 use serde::Serialize;
 use std::fs;
 use std::path::PathBuf;
-use std::process::Command;
 use winby_core::apps::{
     add_custom_app, load_custom_apps, merge_apps, remove_custom_app, save_custom_apps, WinApp,
 };
 use winby_core::config::{
     default_config_dir, load_config, save_config, validate_config, WinbyConfig,
 };
-use winby_core::env::{check_env, detect_freerdp_bin, EnvReport};
+use winby_core::env::{check_env, detect_freerdp_bin, host_command, EnvReport};
 use winby_core::freerdp::{build_desktop_args, build_remoteapp_args};
 use winby_core::podman::{
     build_inspect_state_args, build_logs_args, build_run_args, build_start_args, build_stop_args,
@@ -52,7 +51,7 @@ fn home_dir() -> Option<PathBuf> {
 }
 
 fn run_podman(args: &[String]) -> Result<std::process::Output, String> {
-    Command::new(ContainerRuntime::Podman.binary_name())
+    host_command(ContainerRuntime::Podman.binary_name())
         .args(args)
         .output()
         .map_err(|e| format!("failed to execute podman: {e}"))
@@ -157,7 +156,7 @@ fn launch_desktop() -> Result<(), String> {
     let bin = detect_freerdp_bin()
         .ok_or_else(|| "FreeRDP (xfreerdp3 / xfreerdp) not found on system".to_string())?;
     let args = build_desktop_args(&cfg).map_err(|e| e.to_string())?;
-    Command::new(bin)
+    host_command(&bin)
         .args(args)
         .spawn()
         .map_err(|e| format!("failed to launch FreeRDP desktop: {e}"))?;
@@ -202,7 +201,7 @@ fn launch_app(id: String) -> Result<(), String> {
     let bin = detect_freerdp_bin()
         .ok_or_else(|| "FreeRDP (xfreerdp3 / xfreerdp) not found on system".to_string())?;
     let args = build_remoteapp_args(&cfg, &app).map_err(|e| e.to_string())?;
-    Command::new(bin)
+    host_command(&bin)
         .args(args)
         .spawn()
         .map_err(|e| format!("failed to launch RemoteApp: {e}"))?;

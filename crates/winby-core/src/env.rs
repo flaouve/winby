@@ -30,8 +30,64 @@ pub fn build_env_report(
     }
 }
 
+/// Filters AppImage-bundled paths out of `LD_LIBRARY_PATH` so spawned host binaries
+/// (such as `podman` and `xfreerdp3`) load the host's own shared libraries instead of
+/// older libraries bundled inside the AppImage (e.g. `libseccomp.so.2`).
+pub fn filter_ld_library_path(ld_library_path: &str, appdir: Option<&str>) -> Option<String> {
+    let kept: Vec<&str> = ld_library_path
+        .split(':')
+        .filter(|entry| {
+            let e = entry.trim();
+            if e.is_empty() {
+                return false;
+            }
+            if let Some(dir) = appdir {
+                if !dir.is_empty() && e.starts_with(dir) {
+                    return false;
+                }
+            }
+            !e.contains("/.mount_")
+        })
+        .collect();
+
+    if kept.is_empty() {
+        None
+    } else {
+        Some(kept.join(":"))
+    }
+}
+
+/// Returns a `Command` configured to run a host system binary cleanly even when
+/// Winby itself is running from inside an AppImage.
+pub fn host_command(program: &str) -> Command {
+    let mut cmd = Command::new(program);
+    let appdir = std::env::var("APPDIR").ok();
+    let in_appimage = appdir.is_some() || std::env::var_os("APPIMAGE").is_some();
+
+    if let Ok(ld_path) = std::env::var("LD_LIBRARY_PATH") {
+        match filter_ld_library_path(&ld_path, appdir.as_deref()) {
+            Some(cleaned) => {
+                cmd.env("LD_LIBRARY_PATH", cleaned);
+            }
+            None => {
+                cmd.env_remove("LD_LIBRARY_PATH");
+            }
+        }
+    }
+
+    if in_appimage {
+        cmd.env_remove("LD_PRELOAD")
+            .env_remove("GTK_PATH")
+            .env_remove("GIO_MODULE_DIR")
+            .env_remove("GDK_PIXBUF_MODULEDIR")
+            .env_remove("GDK_PIXBUF_MODULE_FILE");
+    }
+
+    cmd
+}
+
 fn command_exists(bin: &str) -> bool {
-    Command::new("which")
+    host_command("which")
         .arg(bin)
         .output()
         .map(|o| o.status.success())
@@ -49,7 +105,7 @@ pub fn detect_freerdp_bin() -> Option<String> {
 }
 
 fn detect_selinux_mode() -> String {
-    Command::new("getenforce")
+    host_command("getenforce")
         .output()
         .ok()
         .filter(|o| o.status.success())
@@ -103,5 +159,24 @@ mod tests {
             "Disabled".into(),
         );
         assert!(!missing_kvm.ready_for_mvp);
+    }
+
+    #[test]
+    fn filter_ld_library_path_strips_appimage_mount_entries() {
+        let raw = "/tmp/.mount_Winby123/usr/lib:/tmp/.mount_Winby123/lib:/opt/custom/lib";
+        assert_eq!(
+            filter_ld_library_path(raw, Some("/tmp/.mount_Winby123")),
+            Some("/opt/custom/lib".to_string())
+        );
+
+        let only_appimage =
+            "/tmp/.mount_WinbyABC/usr/lib:/tmp/.mount_WinbyABC/usr/lib/x86_64-linux-gnu";
+        assert_eq!(filter_ld_library_path(only_appimage, None), None);
+
+        let host_only = "/usr/local/lib:/opt/lib";
+        assert_eq!(
+            filter_ld_library_path(host_only, Some("/tmp/.mount_WinbyABC")),
+            Some("/usr/local/lib:/opt/lib".to_string())
+        );
     }
 }
