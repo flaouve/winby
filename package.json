@@ -1,6 +1,6 @@
 {
   "name": "winby",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "private": true,
   "description": "Run Windows and Windows apps seamlessly on Linux with Podman, FreeRDP, and Tauri.",
   "type": "module",

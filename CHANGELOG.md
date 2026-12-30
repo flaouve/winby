@@ -5,6 +5,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.2.1] - 2026-12-30
+
+### Added
+- **AppImage Auto-Update (Gear Lever / AppImageUpdate compatible):**
+  - Added `scripts/embed-appimage-update.sh` (with `bats` + `shellcheck` tests) to embed `gh-releases-zsync|flaouve|winby|latest|Winby_*_amd64.AppImage.zsync` into the AppImage ELF `.upd_info` section and generate the matching `.zsync` file.
+  - Updated `.github/workflows/release.yml` to install `zsync`/`binutils`, embed update metadata into every released AppImage, verify `.upd_info` via `readelf`, and publish `*.AppImage.zsync` alongside `.AppImage`, `.deb`, and `.rpm`.
+
 ## [0.2.0] - 2026-12-30
 
 ### Added
