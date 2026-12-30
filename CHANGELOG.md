@@ -5,6 +5,22 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.2.0] - 2026-12-30
+
+### Added
+- **Windows Setup & Podman Orchestration (`winby-core::config`, `winby-core::podman`, `winby-core::env`):**
+  - Install/configure `dockur/windows` via Podman with KVM, localhost-only port bindings (`127.0.0.1:47270`, `127.0.0.1:47273`), and SELinux bind-mount labels (`:Z` for storage/oem, `:z` for shared home).
+  - Container start/stop/status/logs Tauri commands and owner-only (`0600`) config persistence.
+  - System readiness check (`podman`, `xfreerdp3`/`xfreerdp`, `/dev/kvm`, SELinux mode).
+- **Single-Window Desktop & RemoteApp (`winby-core::freerdp`):**
+  - Launch full Windows desktop in a single clean FreeRDP 3 window.
+  - Launch individual Windows applications as native-like single windows via FreeRDP RemoteApp.
+- **Built-in & Custom/Portable `.exe` App Library (`winby-core::apps`):**
+  - Pre-seeded built-in Windows apps (File Explorer, Notepad, Paint, Task Manager, CMD, PowerShell, Calculator).
+  - Add, persist, launch, and remove custom/portable `.exe`/`.msc`/`.bat` applications with strict validation.
+- **Minimal TypeScript MVP UI:** Tabs for **Windows & Setup**, **Apps**, and **Add App (.exe)** using safe DOM APIs (no `innerHTML`, no `.js`).
+- **Tests:** Expanded unit test suite to 29 passing Rust tests (`27` in `winby-core`, `2` in `winby`).
+
 ## [0.1.0] - 2026-12-30
 
 ### Added

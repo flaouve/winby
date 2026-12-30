@@ -1,3 +1,9 @@
+pub mod apps;
+pub mod config;
+pub mod env;
+pub mod freerdp;
+pub mod podman;
+
 use serde::{Deserialize, Serialize};
 
 /// Supported container runtimes. Podman is always the primary default.
