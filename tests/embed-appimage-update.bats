@@ -18,7 +18,6 @@
   fi
 
   TMP_DIR="$(mktemp -d)"
-  trap 'rm -rf "$TMP_DIR"' RETURN
 
   printf 'int main(void){return 0;}\n' > "$TMP_DIR/dummy.c"
   python3 -c '
@@ -34,7 +33,11 @@ with open(sys.argv[1], "wb") as f:
     "flaouve" \
     "winby" \
     "Winby_*_amd64.AppImage.zsync"
+  local zsync_exists=0
+  [[ -f "$TMP_DIR/Winby_0.0.1_amd64.AppImage.zsync" ]] && zsync_exists=1
+  rm -rf "$TMP_DIR"
+
   [ "$status" -eq 0 ]
-  [ -f "$TMP_DIR/Winby_0.0.1_amd64.AppImage.zsync" ]
+  [ "$zsync_exists" -eq 1 ]
   [[ "$output" == *"gh-releases-zsync|flaouve|winby|latest|Winby_*_amd64.AppImage.zsync"* ]]
 }
