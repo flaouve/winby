@@ -27,13 +27,11 @@ jobs:
         id: check
         run: |
           set -euo pipefail
-          CARGO_VER="$(awk '
+          CARGO_VER="$(awk -F'"' '
             /^\[workspace\.package\]$/ { in_section=1; next }
             /^\[/ { in_section=0 }
             in_section && /^version[[:space:]]*=/ {
-              gsub(/.*"/, "", $0)
-              gsub(/".*/, "", $0)
-              print $0
+              print $2
               exit
             }
           ' Cargo.toml)"
