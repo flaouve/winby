@@ -1,0 +1,11 @@
+[package]
+name = "winby-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+description = "Core container, SELinux, and FreeRDP orchestration library for winby."
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
