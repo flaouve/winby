@@ -5,6 +5,11 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.2.2] - 2026-12-30
+
+### Fixed
+- **AppImage SquashFS Payload Preservation:** Patched `.upd_info` in-place at ELF `sh_offset` in `scripts/embed-appimage-update.sh` instead of using `objcopy --update-section`, preventing `objcopy` from stripping the appended Type-2 AppImage SquashFS payload (fixes 922 KiB broken AppImage in `v0.2.1`).
+
 ## [0.2.1] - 2026-12-30
 
 ### Added
